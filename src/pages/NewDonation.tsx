@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LocationField } from '@/components/LocationField';
 import { Loader2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { autoMatchForDonation } from '@/lib/autoMatch';
 
 const CATEGORIES = ['food','clothes','books','electronics','furniture','medical','toys','household','other'] as const;
 
