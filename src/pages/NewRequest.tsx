@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LocationField } from '@/components/LocationField';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { autoMatchForRequest } from '@/lib/autoMatch';
 
 const CATEGORIES = ['food','clothes','books','electronics','furniture','medical','toys','household','other'] as const;
 const URGENCIES = ['low','normal','high','critical'] as const;
@@ -31,15 +32,19 @@ export default function NewRequest() {
     if (!user) return;
     if (!form.lat || !form.lng) { toast.error(t('common.locationFailed')); return; }
     setSaving(true);
-    const { error } = await supabase.from('requests').insert({
+    const { data: inserted, error } = await supabase.from('requests').insert({
       receiver_id: user.id,
       title: form.title, description: form.description, category: form.category as any,
       quantity: form.quantity, urgency: form.urgency as any,
       lat: form.lat, lng: form.lng, address: form.address, radius_km: form.radius,
-    });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    }).select().single();
+    if (error) { setSaving(false); toast.error(error.message); return; }
     toast.success(t('request.saved'));
+    if (inserted) {
+      const n = await autoMatchForRequest(inserted as any);
+      if (n > 0) toast.success(`${n} donation${n > 1 ? 's' : ''} matched nearby`);
+    }
+    setSaving(false);
     nav('/dashboard');
   };
 

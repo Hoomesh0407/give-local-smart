@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LocationField } from '@/components/LocationField';
 import { Loader2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { autoMatchForDonation } from '@/lib/autoMatch';
 
 const CATEGORIES = ['food','clothes','books','electronics','furniture','medical','toys','household','other'] as const;
 
@@ -43,15 +44,19 @@ export default function NewDonation() {
     if (!user) return;
     if (!form.lat || !form.lng) { toast.error(t('common.locationFailed')); return; }
     setSaving(true);
-    const { error } = await supabase.from('donations').insert({
+    const { data: inserted, error } = await supabase.from('donations').insert({
       donor_id: user.id,
       title: form.title, description: form.description, category: form.category as any,
       quantity: form.quantity, condition: form.condition, images,
       lat: form.lat, lng: form.lng, address: form.address, pickup_notes: form.pickup_notes, radius_km: form.radius,
-    });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    }).select().single();
+    if (error) { setSaving(false); toast.error(error.message); return; }
     toast.success(t('donation.saved'));
+    if (inserted) {
+      const n = await autoMatchForDonation(inserted as any);
+      if (n > 0) toast.success(`${n} match${n > 1 ? 'es' : ''} found nearby`);
+    }
+    setSaving(false);
     nav('/dashboard');
   };
 
