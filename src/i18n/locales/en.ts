@@ -81,16 +81,65 @@ const en = {
     trustScore: 'Trust score', badges: 'Badges', recent: 'Recent activity',
   },
   tutorials: {
-    title: 'Tutorial center', subtitle: 'Learn how to use Community Donation Connect — with English and Telugu narration.',
+    title: 'Tutorial center', subtitle: 'Animated walkthroughs with English and Telugu female voice narration.',
     captions: 'Captions', fullscreen: 'Fullscreen', progress: 'Progress',
+    play: 'Play', pause: 'Pause', replay: 'Replay', mute: 'Mute', unmute: 'Unmute',
+    voiceMissing: 'No Telugu voice installed on this device. Captions will still show.',
+    step: 'Step',
     list: [
-      { title: 'Registration & Login', desc: 'Create your account, choose roles, sign in safely.' },
-      { title: 'Donate an item', desc: 'Add photos, set location and publish your donation.' },
-      { title: 'Request an item', desc: 'Post what you need and set urgency.' },
-      { title: 'How matching works', desc: 'Understand scoring, distance, and trust.' },
-      { title: 'Trust score & reviews', desc: 'Build your reputation with every exchange.' },
+      {
+        title: 'Registration & Login',
+        desc: 'Create your account, choose roles, sign in safely.',
+        steps: [
+          'Welcome! Tap Get Started on the home page to open the sign up form.',
+          'Enter your full name, email address, and a strong password. Choose if you want to donate, receive, or both.',
+          'Check your inbox for a verification email and click the link inside to activate your account.',
+          'Return to the app and sign in. Your session stays active, so you will not be asked to log in again.',
+        ],
+      },
+      {
+        title: 'Donate an item',
+        desc: 'Add photos, set location and publish your donation.',
+        steps: [
+          'From your dashboard, tap Donate to open the new donation form.',
+          'Give your item a clear title, pick a category, set the quantity and condition.',
+          'Upload one or more photos so receivers can see exactly what you are offering.',
+          'Use the GPS button to set your pickup location automatically, or type the address manually.',
+          'Choose how far around you the donation should be visible, then tap Publish. Nearby receivers are notified instantly.',
+        ],
+      },
+      {
+        title: 'Request an item',
+        desc: 'Post what you need and set urgency.',
+        steps: [
+          'On the dashboard, tap Request to open the new request form.',
+          'Describe what you need, pick the right category, and add helpful details.',
+          'Choose an urgency level so donors know how soon you need help.',
+          'Set your location and search radius, then tap Publish. Matching donors get a real time alert.',
+        ],
+      },
+      {
+        title: 'How matching works',
+        desc: 'Understand scoring, distance, and trust.',
+        steps: [
+          'Whenever a new donation or request is posted, our engine checks the opposite side of the network.',
+          'Each candidate is scored by category match, distance, urgency, and the trust score of both members.',
+          'The best matches appear in your dashboard with a percentage score and the exact distance in kilometers.',
+          'You tap Accept on the matches you like. Contact details stay private until both sides accept.',
+          'When both sides accept, the match becomes mutual and contact information is revealed for a safe meet up.',
+        ],
+      },
+      {
+        title: 'Trust score & reviews',
+        desc: 'Build your reputation with every exchange.',
+        steps: [
+          'After every completed exchange, both donor and receiver can leave a short review and a star rating.',
+          'Your trust score grows with each positive review and successful exchange.',
+          'Higher trust unlocks badges, from Newcomer all the way to Legend, shown on your public profile.',
+          'A strong trust score helps you appear higher in match results and builds confidence with the community.',
+        ],
+      },
     ],
-    play: 'Play', placeholder: 'Tutorial video — replace with final media.',
   },
   admin: {
     title: 'Admin dashboard', users: 'Users', donations: 'Donations', requests: 'Requests',
