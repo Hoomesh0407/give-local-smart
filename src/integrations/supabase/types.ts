@@ -205,6 +205,7 @@ export type Database = {
           created_at: string
           default_lat: number | null
           default_lng: number | null
+          email: string | null
           email_verified: boolean
           full_name: string | null
           id: string
@@ -225,6 +226,7 @@ export type Database = {
           created_at?: string
           default_lat?: number | null
           default_lng?: number | null
+          email?: string | null
           email_verified?: boolean
           full_name?: string | null
           id: string
@@ -245,6 +247,7 @@ export type Database = {
           created_at?: string
           default_lat?: number | null
           default_lng?: number | null
+          email?: string | null
           email_verified?: boolean
           full_name?: string | null
           id?: string
@@ -410,9 +413,55 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          city: string | null
+          full_name: string | null
+          id: string | null
+          state: string | null
+          total_donations: number | null
+          total_received: number | null
+          trust_score: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          city?: string | null
+          full_name?: string | null
+          id?: string | null
+          state?: string | null
+          total_donations?: number | null
+          total_received?: number | null
+          trust_score?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          city?: string | null
+          full_name?: string | null
+          id?: string | null
+          state?: string | null
+          total_donations?: number | null
+          total_received?: number | null
+          trust_score?: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      get_match_contact: {
+        Args: { _match_id: string }
+        Returns: {
+          avatar_url: string
+          bio: string
+          city: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          state: string
+          trust_score: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
