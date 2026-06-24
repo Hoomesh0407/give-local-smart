@@ -20,6 +20,7 @@ import Tutorials from "./pages/Tutorials";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
 import MatchDetail from "./pages/MatchDetail";
+import UserProfile from "./pages/UserProfile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
               <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/matches/:id" element={<ProtectedRoute><MatchDetail /></ProtectedRoute>} />
+              <Route path="/users/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Route>

@@ -15,8 +15,7 @@ export default function MatchDetail() {
   const { user } = useAuth();
   const [match, setMatch] = useState<any>(null);
   const [donation, setDonation] = useState<any>(null);
-  const [donorProfile, setDonorProfile] = useState<any>(null);
-  const [receiverProfile, setReceiverProfile] = useState<any>(null);
+  const [contact, setContact] = useState<any>(null);
 
   const load = () => {
     if (!id) return;
@@ -24,8 +23,10 @@ export default function MatchDetail() {
       setMatch(data);
       if (!data) return;
       if (data.donation_id) supabase.from('donations').select('*').eq('id', data.donation_id).maybeSingle().then(({ data: d }) => setDonation(d));
-      supabase.from('profiles').select('*').eq('id', data.donor_id).maybeSingle().then(({ data: p }) => setDonorProfile(p));
-      supabase.from('profiles').select('*').eq('id', data.receiver_id).maybeSingle().then(({ data: p }) => setReceiverProfile(p));
+      if (data.donor_accepted && data.receiver_accepted) {
+        const { data: c } = await (supabase as any).rpc('get_match_contact', { _match_id: data.id });
+        setContact(Array.isArray(c) ? c[0] : c);
+      }
     });
   };
   useEffect(load, [id]);
@@ -92,11 +93,17 @@ export default function MatchDetail() {
           ) : (
             <Card className="border-success/30 bg-success/5 p-4">
               <div className="mb-2 font-semibold text-success">{t('match.contactRevealed')}</div>
-              <div className="space-y-1 text-sm">
-                <div><strong>{isDonor ? receiverProfile?.full_name : donorProfile?.full_name}</strong></div>
-                {((isDonor ? receiverProfile : donorProfile)?.phone) && <div className="flex items-center gap-2"><Phone className="h-4 w-4" />{(isDonor ? receiverProfile : donorProfile)?.phone}</div>}
-                <div className="flex items-center gap-2"><Mail className="h-4 w-4" />Available after mutual acceptance via in-app messaging</div>
-              </div>
+              {contact ? (
+                <div className="space-y-1 text-sm">
+                  <div><strong>{contact.full_name}</strong> {contact.city ? `· ${contact.city}` : ''}</div>
+                  {contact.email && <div className="flex items-center gap-2"><Mail className="h-4 w-4" /><a className="underline" href={`mailto:${contact.email}`}>{contact.email}</a></div>}
+                  {contact.phone && <div className="flex items-center gap-2"><Phone className="h-4 w-4" /><a className="underline" href={`tel:${contact.phone}`}>{contact.phone}</a></div>}
+                  {contact.bio && <div className="pt-2 text-muted-foreground">{contact.bio}</div>}
+                  <div className="pt-2"><Link to={`/users/${contact.id}`} className="text-primary underline">{t('nav.profile')} →</Link></div>
+                </div>
+              ) : (
+                <div className="text-sm text-muted-foreground">{t('common.loading')}</div>
+              )}
             </Card>
           )}
         </div>
