@@ -36,12 +36,10 @@ export default function Feed() {
 
   const filter = (items: any[]) => items
     .filter((i) => cat === 'all' || i.category === cat)
-    .filter((i) => !query || i.title?.toLowerCase().includes(query.toLowerCase()) || i.description?.toLowerCase().includes(query.toLowerCase()))
-    .map((i) => ({ ...i, _dist: pos ? distanceKm(pos.lat, pos.lng, i.lat, i.lng) : null }))
-    .sort((a, b) => (a._dist ?? 0) - (b._dist ?? 0));
+    .filter((i) => !query || i.title?.toLowerCase().includes(query.toLowerCase()) || i.description?.toLowerCase().includes(query.toLowerCase()));
 
-  const fd = useMemo(() => filter(donations), [donations, query, cat, pos]);
-  const fr = useMemo(() => filter(requests), [requests, query, cat, pos]);
+  const fd = useMemo(() => filter(donations), [donations, query, cat]);
+  const fr = useMemo(() => filter(requests), [requests, query, cat]);
 
   const createMatch = async (donation: any) => {
     if (!user) { toast.error(t('nav.signin')); return; }
