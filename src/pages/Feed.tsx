@@ -26,8 +26,8 @@ export default function Feed() {
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
-    supabase.from('donations').select('*').eq('status', 'available').order('created_at', { ascending: false }).limit(100).then(({ data }) => setDonations(data ?? []));
-    supabase.from('requests').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(100).then(({ data }) => setRequests(data ?? []));
+    (supabase as any).rpc('get_donations_feed').then(({ data }: any) => setDonations(data ?? []));
+    (supabase as any).rpc('get_requests_feed').then(({ data }: any) => setRequests(data ?? []));
   }, []);
 
   const useLoc = async () => {
