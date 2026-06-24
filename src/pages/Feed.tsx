@@ -90,7 +90,7 @@ export default function Feed() {
                     </div>
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.description}</p>
                     <div className="mt-3 flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{d._dist != null ? `${d._dist.toFixed(1)} ${t('feed.km')}` : (d.address?.slice(0, 24) || '—')}</span>
+                      <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{[d.city, d.state].filter(Boolean).join(', ') || '—'}</span>
                       {user && user.id !== d.donor_id && (
                         <Button size="sm" onClick={() => createMatch(d)} className="gap-1"><Plus className="h-3 w-3" />{t('match.accept')}</Button>
                       )}
