@@ -113,7 +113,7 @@ export default function Feed() {
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>
                   <div className="mt-3 flex items-center justify-between text-xs">
                     <Badge variant="outline">{t(`categories.${r.category}`)}</Badge>
-                    <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{r._dist != null ? `${r._dist.toFixed(1)} ${t('feed.km')}` : (r.address?.slice(0,24) || '—')}</span>
+                    <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{[r.city, r.state].filter(Boolean).join(', ') || '—'}</span>
                   </div>
                 </Card>
               ))}
