@@ -20,6 +20,7 @@ import Tutorials from "./pages/Tutorials";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
 import MatchDetail from "./pages/MatchDetail";
+import UserProfile from "./pages/UserProfile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
