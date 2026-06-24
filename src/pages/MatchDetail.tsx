@@ -24,8 +24,9 @@ export default function MatchDetail() {
       if (!data) return;
       if (data.donation_id) supabase.from('donations').select('*').eq('id', data.donation_id).maybeSingle().then(({ data: d }) => setDonation(d));
       if (data.donor_accepted && data.receiver_accepted) {
-        const { data: c } = await (supabase as any).rpc('get_match_contact', { _match_id: data.id });
-        setContact(Array.isArray(c) ? c[0] : c);
+        const otherId = (data.donor_id === (await supabase.auth.getUser()).data.user?.id) ? data.receiver_id : data.donor_id;
+        const { data: c } = await supabase.from('profiles').select('id, full_name, email, phone, city, state, avatar_url, bio, trust_score').eq('id', otherId).maybeSingle();
+        setContact(c);
       }
     });
   };
