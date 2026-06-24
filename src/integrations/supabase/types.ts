@@ -448,6 +448,30 @@ export type Database = {
       }
     }
     Functions: {
+      accept_match: {
+        Args: { _match_id: string }
+        Returns: {
+          created_at: string
+          distance_km: number | null
+          donation_id: string | null
+          donor_accepted: boolean
+          donor_id: string
+          id: string
+          initiated_by: string | null
+          receiver_accepted: boolean
+          receiver_id: string
+          request_id: string | null
+          score: number
+          status: Database["public"]["Enums"]["match_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       auto_match_donation: { Args: { _donation_id: string }; Returns: number }
       auto_match_request: { Args: { _request_id: string }; Returns: number }
       get_donations_feed: {
@@ -489,6 +513,30 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      reject_match: {
+        Args: { _match_id: string }
+        Returns: {
+          created_at: string
+          distance_km: number | null
+          donation_id: string | null
+          donor_accepted: boolean
+          donor_id: string
+          id: string
+          initiated_by: string | null
+          receiver_accepted: boolean
+          receiver_id: string
+          request_id: string | null
+          score: number
+          status: Database["public"]["Enums"]["match_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
