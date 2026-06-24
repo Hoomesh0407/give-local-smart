@@ -448,18 +448,39 @@ export type Database = {
       }
     }
     Functions: {
-      get_match_contact: {
-        Args: { _match_id: string }
+      auto_match_donation: { Args: { _donation_id: string }; Returns: number }
+      auto_match_request: { Args: { _request_id: string }; Returns: number }
+      get_donations_feed: {
+        Args: never
         Returns: {
-          avatar_url: string
-          bio: string
+          category: Database["public"]["Enums"]["donation_category"]
           city: string
-          email: string
-          full_name: string
+          created_at: string
+          description: string
+          donor_id: string
           id: string
-          phone: string
+          images: string[]
+          quantity: number
+          radius_km: number
           state: string
-          trust_score: number
+          status: Database["public"]["Enums"]["donation_status"]
+          title: string
+        }[]
+      }
+      get_requests_feed: {
+        Args: never
+        Returns: {
+          category: Database["public"]["Enums"]["donation_category"]
+          city: string
+          created_at: string
+          description: string
+          id: string
+          radius_km: number
+          receiver_id: string
+          state: string
+          status: Database["public"]["Enums"]["request_status"]
+          title: string
+          urgency: Database["public"]["Enums"]["urgency_level"]
         }[]
       }
       has_role: {

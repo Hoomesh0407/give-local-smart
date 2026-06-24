@@ -26,8 +26,8 @@ export default function Feed() {
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
-    supabase.from('donations').select('*').eq('status', 'available').order('created_at', { ascending: false }).limit(100).then(({ data }) => setDonations(data ?? []));
-    supabase.from('requests').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(100).then(({ data }) => setRequests(data ?? []));
+    (supabase as any).rpc('get_donations_feed').then(({ data }: any) => setDonations(data ?? []));
+    (supabase as any).rpc('get_requests_feed').then(({ data }: any) => setRequests(data ?? []));
   }, []);
 
   const useLoc = async () => {
@@ -36,34 +36,19 @@ export default function Feed() {
 
   const filter = (items: any[]) => items
     .filter((i) => cat === 'all' || i.category === cat)
-    .filter((i) => !query || i.title?.toLowerCase().includes(query.toLowerCase()) || i.description?.toLowerCase().includes(query.toLowerCase()))
-    .map((i) => ({ ...i, _dist: pos ? distanceKm(pos.lat, pos.lng, i.lat, i.lng) : null }))
-    .sort((a, b) => (a._dist ?? 0) - (b._dist ?? 0));
+    .filter((i) => !query || i.title?.toLowerCase().includes(query.toLowerCase()) || i.description?.toLowerCase().includes(query.toLowerCase()));
 
-  const fd = useMemo(() => filter(donations), [donations, query, cat, pos]);
-  const fr = useMemo(() => filter(requests), [requests, query, cat, pos]);
+  const fd = useMemo(() => filter(donations), [donations, query, cat]);
+  const fr = useMemo(() => filter(requests), [requests, query, cat]);
 
+  // Expressing interest creates a match via a trusted server function (no client-side reads of others' coords).
   const createMatch = async (donation: any) => {
     if (!user) { toast.error(t('nav.signin')); return; }
-    // Find user's open requests in same category
-    const { data: myReqs } = await supabase.from('requests').select('*').eq('receiver_id', user.id).eq('category', donation.category).eq('status', 'open');
-    const req = myReqs?.[0];
-    const dist = distanceKm(donation.lat, donation.lng, req?.lat ?? donation.lat, req?.lng ?? donation.lng);
-    const score = computeMatchScore({
-      sameCategory: true, distanceKm: dist, maxRadiusKm: Math.max(donation.radius_km, req?.radius_km ?? 5),
-      urgency: req?.urgency ?? 'normal', donorTrust: 60, receiverTrust: 60, donorVerified: true, receiverVerified: true,
-    });
-    const { error } = await supabase.from('matches').insert({
-      donation_id: donation.id, request_id: req?.id ?? null,
-      donor_id: donation.donor_id, receiver_id: user.id,
-      score, distance_km: dist, initiated_by: user.id, receiver_accepted: true,
-      status: 'receiver_accepted',
-    });
-    if (error) toast.error(error.message);
-    else {
-      await supabase.from('notifications').insert({ user_id: donation.donor_id, title: t('match.matchedNotif'), body: donation.title, type: 'match' });
-      toast.success(t('match.accepted'));
-    }
+    const { data: myReqs } = await supabase.from('requests').select('id').eq('receiver_id', user.id).eq('category', donation.category).eq('status', 'open').limit(1);
+    const requestId = myReqs?.[0]?.id;
+    if (!requestId) { toast.error(t('match.privacyNote')); return; }
+    const { error } = await (supabase as any).rpc('auto_match_request', { _request_id: requestId });
+    if (error) toast.error(error.message); else toast.success(t('match.accepted'));
   };
 
   return (
@@ -105,7 +90,7 @@ export default function Feed() {
                     </div>
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.description}</p>
                     <div className="mt-3 flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{d._dist != null ? `${d._dist.toFixed(1)} ${t('feed.km')}` : (d.address?.slice(0, 24) || '—')}</span>
+                      <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{[d.city, d.state].filter(Boolean).join(', ') || '—'}</span>
                       {user && user.id !== d.donor_id && (
                         <Button size="sm" onClick={() => createMatch(d)} className="gap-1"><Plus className="h-3 w-3" />{t('match.accept')}</Button>
                       )}
@@ -128,7 +113,7 @@ export default function Feed() {
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>
                   <div className="mt-3 flex items-center justify-between text-xs">
                     <Badge variant="outline">{t(`categories.${r.category}`)}</Badge>
-                    <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{r._dist != null ? `${r._dist.toFixed(1)} ${t('feed.km')}` : (r.address?.slice(0,24) || '—')}</span>
+                    <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{[r.city, r.state].filter(Boolean).join(', ') || '—'}</span>
                   </div>
                 </Card>
               ))}
