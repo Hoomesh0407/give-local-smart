@@ -40,19 +40,14 @@ export default function MatchDetail() {
   const mutual = match.donor_accepted && match.receiver_accepted;
 
   const accept = async () => {
-    const upd: any = isDonor ? { donor_accepted: true } : { receiver_accepted: true };
-    const other = isDonor ? match.receiver_accepted : match.donor_accepted;
-    upd.status = other ? 'mutual_accepted' : (isDonor ? 'donor_accepted' : 'receiver_accepted');
-    const { error } = await supabase.from('matches').update(upd).eq('id', match.id);
+    const { error } = await supabase.rpc('accept_match', { _match_id: match.id });
     if (error) toast.error(error.message); else {
-      const notifyId = isDonor ? match.receiver_id : match.donor_id;
-      await supabase.from('notifications').insert({ user_id: notifyId, title: t('match.accepted'), body: donation?.title, type: 'match', link: `/matches/${match.id}` });
       load();
       toast.success(t('match.accepted'));
     }
   };
   const reject = async () => {
-    const { error } = await supabase.from('matches').update({ status: 'rejected' }).eq('id', match.id);
+    const { error } = await supabase.rpc('reject_match', { _match_id: match.id });
     if (error) toast.error(error.message); else load();
   };
 
