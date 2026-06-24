@@ -41,27 +41,14 @@ export default function Feed() {
   const fd = useMemo(() => filter(donations), [donations, query, cat]);
   const fr = useMemo(() => filter(requests), [requests, query, cat]);
 
+  // Expressing interest creates a match via a trusted server function (no client-side reads of others' coords).
   const createMatch = async (donation: any) => {
     if (!user) { toast.error(t('nav.signin')); return; }
-    // Find user's open requests in same category
-    const { data: myReqs } = await supabase.from('requests').select('*').eq('receiver_id', user.id).eq('category', donation.category).eq('status', 'open');
-    const req = myReqs?.[0];
-    const dist = distanceKm(donation.lat, donation.lng, req?.lat ?? donation.lat, req?.lng ?? donation.lng);
-    const score = computeMatchScore({
-      sameCategory: true, distanceKm: dist, maxRadiusKm: Math.max(donation.radius_km, req?.radius_km ?? 5),
-      urgency: req?.urgency ?? 'normal', donorTrust: 60, receiverTrust: 60, donorVerified: true, receiverVerified: true,
-    });
-    const { error } = await supabase.from('matches').insert({
-      donation_id: donation.id, request_id: req?.id ?? null,
-      donor_id: donation.donor_id, receiver_id: user.id,
-      score, distance_km: dist, initiated_by: user.id, receiver_accepted: true,
-      status: 'receiver_accepted',
-    });
-    if (error) toast.error(error.message);
-    else {
-      await supabase.from('notifications').insert({ user_id: donation.donor_id, title: t('match.matchedNotif'), body: donation.title, type: 'match' });
-      toast.success(t('match.accepted'));
-    }
+    const { data: myReqs } = await supabase.from('requests').select('id').eq('receiver_id', user.id).eq('category', donation.category).eq('status', 'open').limit(1);
+    const requestId = myReqs?.[0]?.id;
+    if (!requestId) { toast.error(t('match.privacyNote')); return; }
+    const { error } = await (supabase as any).rpc('auto_match_request', { _request_id: requestId });
+    if (error) toast.error(error.message); else toast.success(t('match.accepted'));
   };
 
   return (
