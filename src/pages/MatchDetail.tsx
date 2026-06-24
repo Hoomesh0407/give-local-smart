@@ -15,8 +15,7 @@ export default function MatchDetail() {
   const { user } = useAuth();
   const [match, setMatch] = useState<any>(null);
   const [donation, setDonation] = useState<any>(null);
-  const [donorProfile, setDonorProfile] = useState<any>(null);
-  const [receiverProfile, setReceiverProfile] = useState<any>(null);
+  const [contact, setContact] = useState<any>(null);
 
   const load = () => {
     if (!id) return;
@@ -24,8 +23,10 @@ export default function MatchDetail() {
       setMatch(data);
       if (!data) return;
       if (data.donation_id) supabase.from('donations').select('*').eq('id', data.donation_id).maybeSingle().then(({ data: d }) => setDonation(d));
-      supabase.from('profiles').select('*').eq('id', data.donor_id).maybeSingle().then(({ data: p }) => setDonorProfile(p));
-      supabase.from('profiles').select('*').eq('id', data.receiver_id).maybeSingle().then(({ data: p }) => setReceiverProfile(p));
+      if (data.donor_accepted && data.receiver_accepted) {
+        const { data: c } = await (supabase as any).rpc('get_match_contact', { _match_id: data.id });
+        setContact(Array.isArray(c) ? c[0] : c);
+      }
     });
   };
   useEffect(load, [id]);
