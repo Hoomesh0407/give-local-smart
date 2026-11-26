@@ -73,6 +73,11 @@ const en = {
     pending: 'Pending', mutual: 'Mutually accepted', score: 'Match score',
     contactRevealed: 'Contact details', waitingOther: 'Waiting for the other party to accept',
     privacyNote: 'Contact details are hidden until both sides accept.',
+    noSuggestions: 'No suggested matches are available for your donations or requests right now.',
+    checking: 'Checking for available matches…', checkFailed: 'We could not check for matches just now. Please try again.',
+    retry: 'Try again', noOpenRequest: 'You need an open request in this category to find a match.',
+    foundCount_one: '{{count}} suggested match found nearby.', foundCount_other: '{{count}} suggested matches found nearby.',
+    unavailable: 'This donation or request is no longer available.',
     matchedNotif: 'New match found!',
   },
   dashboard: {

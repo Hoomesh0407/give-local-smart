@@ -10,7 +10,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MapPin, Search, Heart, HandHeart, Plus } from 'lucide-react';
-import { distanceKm, computeMatchScore } from '@/lib/matching';
 import { getCurrentPosition } from '@/lib/geo';
 import { toast } from 'sonner';
 
@@ -46,9 +45,11 @@ export default function Feed() {
     if (!user) { toast.error(t('nav.signin')); return; }
     const { data: myReqs } = await supabase.from('requests').select('id').eq('receiver_id', user.id).eq('category', donation.category).eq('status', 'open').limit(1);
     const requestId = myReqs?.[0]?.id;
-    if (!requestId) { toast.error(t('match.privacyNote')); return; }
-    const { error } = await (supabase as any).rpc('auto_match_request', { _request_id: requestId });
-    if (error) toast.error(error.message); else toast.success(t('match.accepted'));
+    if (!requestId) { toast.error(t('match.noOpenRequest')); return; }
+    const { data, error } = await (supabase as any).rpc('auto_match_request', { _request_id: requestId });
+    if (error) toast.error(t('match.checkFailed'));
+    else if (Number(data ?? 0) > 0) toast.success(t('match.foundCount', { count: Number(data) }));
+    else toast.info(t('match.noSuggestions'));
   };
 
   return (

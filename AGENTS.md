@@ -1,0 +1,1 @@
+Keep suggested-match creation authoritative in authenticated database functions and enforce one row per donation/request pair, preventing data exposure and duplicate suggestions.

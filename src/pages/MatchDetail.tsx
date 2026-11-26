@@ -41,7 +41,11 @@ export default function MatchDetail() {
 
   const accept = async () => {
     const { error } = await supabase.rpc('accept_match', { _match_id: match.id });
-    if (error) toast.error(error.message); else {
+    if (error) {
+      toast.error(error.message.includes('donation_unavailable') || error.message.includes('request_unavailable')
+        ? t('match.unavailable')
+        : error.message);
+    } else {
       load();
       toast.success(t('match.accepted'));
     }

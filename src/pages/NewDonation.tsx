@@ -53,8 +53,12 @@ export default function NewDonation() {
     if (error) { setSaving(false); toast.error(error.message); return; }
     toast.success(t('donation.saved'));
     if (inserted) {
-      const n = await autoMatchForDonation(inserted as any);
-      if (n > 0) toast.success(`${n} match${n > 1 ? 'es' : ''} found nearby`);
+      try {
+        const n = await autoMatchForDonation(inserted as any);
+        if (n > 0) toast.success(t('match.foundCount', { count: n }));
+      } catch {
+        toast.error(t('match.checkFailed'));
+      }
     }
     setSaving(false);
     nav('/dashboard');
